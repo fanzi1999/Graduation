@@ -1,0 +1,57 @@
+# Gmall Analytics API 配置文件
+# 【毕设答辩说明】本配置文件定义了后端服务的核心参数
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: gmall-analytics
+  
+  # 数据源配置 - 连接MySQL存储的分析结果
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://192.168.10.102:3306/gmall_report?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 000000
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      connection-timeout: 30000
+
+# MyBatis Plus配置
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.gmall.analytics.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 日志配置
+logging:
+  level:
+    com.gmall: DEBUG
+    org.springframework: INFO
+
+# Swagger配置
+springfox:
+  documentation:
+    swagger-ui:
+      enabled: true
+
+# 自定义配置
+gmall:
+  # Hive数据导出路径
+  export-path: /opt/module/applog/export_data
+  # 前端数据路径
+  frontend-data-path: /home/atguigu/graduation/frontend/frontend/my-big-screen/public/data
+  # DeepSeek API配置
+  deepseek:
+    api-key: ${DEEPSEEK_API_KEY:}
+    api-url: https://api.deepseek.com/v1/chat/completions
+
+
+
+

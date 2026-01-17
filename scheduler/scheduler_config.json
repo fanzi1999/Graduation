@@ -1,0 +1,101 @@
+{
+  "workflow_dir": "scheduler/workflow",
+  "default_date": "2025-01-01",
+  "schedule_time": "02:00",
+  "execution_mode": "ssh_remote",
+  "ssh_config": {
+    "host": "192.168.10.102",
+    "port": 22,
+    "username": "atguigu",
+    "private_key_path": "/home/atguigu/.ssh/id_rsa",
+    "password": "000000",
+    "auth_method": "password",
+    "remote_work_dir": "/home/atguigu/graduation"
+  },
+  "alert": {
+    "email_enabled": false,
+    "email_sender": "your_email@example.com",
+    "email_password": "your_password",
+    "email_receivers": ["receiver@example.com"],
+    "smtp_server": "smtp.example.com",
+    "smtp_port": 587
+  },
+  "tasks": {
+    "mock_task": {
+      "script": "scheduler/workflow/01_mock_task.sh",
+      "dependencies": [],
+      "timeout": 1800,
+      "retry_count": 2,
+      "local_test_command": "echo '[模拟] Mock数据生成完成'"
+    },
+    "upload_task": {
+      "script": "scheduler/workflow/02_upload_task.sh",
+      "dependencies": ["mock_task"],
+      "timeout": 900,
+      "retry_count": 3,
+      "local_test_command": "echo '[模拟] 数据上传到HDFS完成'",
+      "ssh_remote_command": "cd /home/atguigu/graduation && bash scheduler/workflow/02_upload_task.sh {date}"
+    },
+    "dwd_task": {
+      "script": "scheduler/workflow/03_dwd_task.sh",
+      "dependencies": ["upload_task"],
+      "timeout": 3600,
+      "retry_count": 2,
+      "local_test_command": "echo '[模拟] DWD层数据处理完成: 包含ODS加载和DWD清洗'",
+      "ssh_remote_command": "cd /home/atguigu/graduation && bash scheduler/workflow/03_dwd_task.sh {date}"
+    },
+    "ads_task": {
+      "script": "scheduler/workflow/04_ads_task.sh",
+      "dependencies": ["dwd_task"],
+      "timeout": 1800,
+      "retry_count": 2,
+      "local_test_command": "echo '[模拟] ADS层分析完成'",
+      "ssh_remote_command": "cd /home/atguigu/graduation && bash scheduler/workflow/04_ads_task.sh {date}"
+    },
+    "export_task": {
+      "script": "scheduler/workflow/05_export_task.sh",
+      "dependencies": ["ads_task"],
+      "timeout": 600,
+      "retry_count": 3,
+      "local_test_command": "echo '[模拟] 数据导出完成'",
+      "ssh_remote_command": "cd /home/atguigu/graduation && bash scheduler/workflow/05_export_task.sh {date}"
+    }
+  },
+  "workflows": [
+    {
+      "name": "mock_task",
+      "script": "scheduler/workflow/01_mock_task.sh",
+      "dependencies": [],
+      "timeout": 1800,
+      "retry_count": 2
+    },
+    {
+      "name": "upload_task",
+      "script": "scheduler/workflow/02_upload_task.sh",
+      "dependencies": ["mock_task"],
+      "timeout": 900,
+      "retry_count": 3
+    },
+    {
+      "name": "dwd_task",
+      "script": "scheduler/workflow/03_dwd_task.sh",
+      "dependencies": ["upload_task"],
+      "timeout": 3600,
+      "retry_count": 2
+    },
+    {
+      "name": "ads_task",
+      "script": "scheduler/workflow/04_ads_task.sh",
+      "dependencies": ["dwd_task"],
+      "timeout": 1800,
+      "retry_count": 2
+    },
+    {
+      "name": "export_task",
+      "script": "scheduler/workflow/05_export_task.sh",
+      "dependencies": ["ads_task"],
+      "timeout": 600,
+      "retry_count": 3
+    }
+  ]
+}

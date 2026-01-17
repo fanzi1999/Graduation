@@ -1,0 +1,24 @@
+{
+  "name": "gmall-analytics-dashboard",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "^3.3.4",
+    "vue-router": "^4.2.5",
+    "echarts": "^5.4.3",
+    "axios": "^1.6.2",
+    "@kjgl77/datav-vue3": "^1.7.1",
+    "gsap": "^3.12.2",
+    "marked": "^11.1.0",
+    "papaparse": "^5.4.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^4.5.0",
+    "vite": "^4.5.0"
+  }
+}
